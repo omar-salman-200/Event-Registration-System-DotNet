@@ -1,0 +1,131 @@
+@model EventRegistrationSystem.Models.Event
+
+@{
+    ViewData["Title"] = "Event Registrations";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Registrations for "@Model.Title"</h1>
+        <div>
+            <a asp-controller="Events" asp-action="Details" asp-route-id="@Model.EventId" class="btn btn-outline-secondary me-2">
+                <i class="fas fa-arrow-left"></i> Back to Event
+            </a>
+            <a asp-controller="Events" asp-action="Index" class="btn btn-outline-primary">
+                <i class="fas fa-calendar"></i> All Events
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h6 class="card-title">Event Summary</h6>
+                    <div class="row">
+                        <div class="col-6">
+                            <small class="text-muted">Date:</small><br>
+                            <strong>@Model.Date.ToString("MMM dd, yyyy 'at' h:mm tt")</strong>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Location:</small><br>
+                            <strong>@Model.Location</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h6 class="card-title">Registration Summary</h6>
+                    <div class="row">
+                        <div class="col-6">
+                            <small class="text-muted">Total Registrations:</small><br>
+                            <strong class="text-primary">@Model.Registrations.Count</strong>
+                        </div>
+                        <div class="col-6">
+                            @if (Model.Capacity.HasValue)
+                            {
+                                var availableSpots = Model.Capacity.Value - Model.Registrations.Count;
+                                <small class="text-muted">Available Spots:</small><br>
+                                <strong class="@(availableSpots == 0 ? "text-danger" : availableSpots <= 5 ? "text-warning" : "text-success")">
+                                    @availableSpots
+                                </strong>
+                            }
+                            else
+                            {
+                                <small class="text-muted">Capacity:</small><br>
+                                <strong class="text-success">Unlimited</strong>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Registrations.Any())
+    {
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0">Registered Attendees (@Model.Registrations.Count)</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Registration Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var registration in Model.Registrations.OrderBy(r => r.RegistrationDate))
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@(registration.User?.FirstName) @(registration.User?.LastName)</strong>
+                                    </td>
+                                    <td>@registration.User?.Email</td>
+                                    <td>@registration.RegistrationDate.ToString("MMM dd, yyyy 'at' h:mm tt")</td>
+                                    <td>
+                                        <span class="badge bg-success">@registration.Status</span>
+                                    </td>
+                                    <td>
+                                        <form asp-action="DeleteRegistration" method="post" style="display: inline;">
+                                            <input type="hidden" name="registrationId" value="@registration.RegistrationId" />
+                                            <button type="submit" class="btn btn-outline-danger btn-sm" 
+                                                    onclick="return confirm('Are you sure you want to remove this registration?')">
+                                                <i class="fas fa-trash"></i> Remove
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <i class="fas fa-users fa-3x text-muted mb-3"></i>
+            <h4 class="text-muted">No registrations yet</h4>
+            <p class="text-muted">No one has registered for this event yet.</p>
+        </div>
+    }
+</div>

@@ -1,0 +1,78 @@
+@model IEnumerable<EventRegistrationSystem.Models.Registration>
+
+@{
+    ViewData["Title"] = "My Registrations";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>My Event Registrations</h1>
+        <a asp-controller="Events" asp-action="Index" class="btn btn-outline-primary">
+            <i class="fas fa-calendar"></i> Browse Events
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (Model.Any())
+    {
+        <div class="row">
+            @foreach (var registration in Model)
+            {
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title">@(registration.Event?.Title ?? "Unknown Event")</h5>
+                            <p class="card-text text-muted">
+                                <i class="fas fa-calendar-alt"></i> @(registration.Event?.Date.ToString("MMM dd, yyyy 'at' h:mm tt") ?? "Date not available")
+                            </p>
+                            <p class="card-text text-muted">
+                                <i class="fas fa-map-marker-alt"></i> @(registration.Event?.Location ?? "Location not available")
+                            </p>
+                            <p class="card-text">@(registration.Event?.Description != null && registration.Event.Description.Length > 100 ? registration.Event.Description.Substring(0, 100) + "..." : registration.Event?.Description ?? "No description available")</p>
+                            
+                            <div class="mb-3">
+                                <span class="badge bg-success">@registration.Status</span>
+                                <small class="text-muted d-block mt-1">
+                                    Registered on: @registration.RegistrationDate.ToString("MMM dd, yyyy")
+                                </small>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <a asp-controller="Events" asp-action="Details" asp-route-id="@registration.EventId" 
+                                   class="btn btn-outline-primary btn-sm">
+                                    View Event
+                                </a>
+                                <form asp-action="CancelRegistration" method="post" style="display: inline;">
+                                    <input type="hidden" name="registrationId" value="@registration.RegistrationId" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" 
+                                            onclick="return confirm('Are you sure you want to cancel your registration for this event?')">
+                                        <i class="fas fa-times"></i> Cancel
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <i class="fas fa-calendar-check fa-3x text-muted mb-3"></i>
+            <h4 class="text-muted">No registrations yet</h4>
+            <p class="text-muted">You haven't registered for any events yet.</p>
+            <a asp-controller="Events" asp-action="Index" class="btn btn-primary">
+                <i class="fas fa-calendar"></i> Browse Events
+            </a>
+        </div>
+    }
+</div>

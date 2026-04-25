@@ -1,0 +1,120 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        
+        <div class="col-lg-8">
+            <div class="jumbotron bg-light p-5 rounded">
+                <h1 class="display-4">Welcome to Event Registration System</h1>
+                <p class="lead">
+                    Discover and register for exciting events in your area. Whether you're looking to attend workshops, conferences, or social gatherings, we've got you covered.
+                </p>
+                <hr class="my-4">
+                <p>Browse through our upcoming events and secure your spot today!</p>
+                <a class="btn btn-primary btn-lg" asp-controller="Events" asp-action="Index" role="button">
+                    <i class="fas fa-calendar"></i> Browse Events
+                </a>
+            </div>
+        </div>
+
+        
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-info-circle text-primary"></i> How It Works
+                    </h5>
+                    <div class="mb-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="badge bg-primary rounded-circle me-2">1</span>
+                            <span>Browse available events</span>
+                        </div>
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="badge bg-primary rounded-circle me-2">2</span>
+                            <span>Choose your preferred event</span>
+                        </div>
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="badge bg-primary rounded-circle me-2">3</span>
+                            <span>Register with your account</span>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <span class="badge bg-primary rounded-circle me-2">4</span>
+                            <span>Receive confirmation email</span>
+                        </div>
+                    </div>
+
+                    <!-- Show only for non-authenticated users -->
+                    @if (!User.Identity?.IsAuthenticated == true)
+                    {
+                        <div class="d-grid gap-2">
+                            <a asp-controller="Account" asp-action="Register" class="btn btn-outline-primary">
+                                <i class="fas fa-user-plus"></i> Create Account
+                            </a>
+                            <a asp-controller="Account" asp-action="Login" class="btn btn-outline-secondary">
+                                <i class="fas fa-sign-in-alt"></i> Sign In
+                            </a>
+                            </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions for Authenticated Users -->
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div class="row mt-5">
+            <div class="col-12">
+                <h2 class="mb-4">Quick Actions</h2>
+                <div class="row">
+                    <!-- Browse Events -->
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-body text-center">
+                                <i class="fas fa-calendar-plus fa-3x text-primary mb-3"></i>
+                                <h5 class="card-title">Browse Events</h5>
+                                <p class="card-text">Discover upcoming events and activities in your area.</p>
+                                <a asp-controller="Events" asp-action="Index" class="btn btn-primary">
+                                    <i class="fas fa-calendar"></i> View Events
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- My Registrations -->
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-body text-center">
+                                <i class="fas fa-user-check fa-3x text-success mb-3"></i>
+                                <h5 class="card-title">My Registrations</h5>
+                                <p class="card-text">View and manage your event registrations.</p>
+                                <a asp-controller="Registrations" asp-action="MyRegistrations" class="btn btn-success">
+                                    <i class="fas fa-user-check"></i> View Registrations
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Admin: Create Event -->
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <div class="col-md-4 mb-3">
+                            <div class="card h-100 shadow-sm">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-plus-circle fa-3x text-warning mb-3"></i>
+                                    <h5 class="card-title">Create Event</h5>
+                                    <p class="card-text">Create and manage new events for your organization.</p>
+                                    <a asp-controller="Events" asp-action="Create" class="btn btn-warning">
+                                        <i class="fas fa-plus"></i> Create Event
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

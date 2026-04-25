@@ -1,0 +1,56 @@
+﻿@model List<EventRegistrationSystem.Controllers.UserRoleViewModel>
+
+@{
+    ViewData["Title"] = "Manage Users";
+}
+
+<h2>Manage Users</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+@if (TempData["InfoMessage"] != null)
+{
+    <div class="alert alert-info">@TempData["InfoMessage"]</div>
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Email</th>
+            <th>Full Name</th>
+            <th>Role</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.User.Email</td>
+                <td>@item.User.FirstName @item.User.LastName</td>
+                <td>@(item.IsAdmin ? "Admin" : "User")</td>
+                <td>
+                    @if (item.IsAdmin)
+                    {
+                        <form asp-action="RemoveAdmin" method="post" style="display:inline;" onsubmit="return confirm('Remove admin rights?');">
+                            <input type="hidden" name="userId" value="@item.User.Id" />
+                            <button type="submit" class="btn btn-warning btn-sm">Remove Admin</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-action="MakeAdmin" method="post" style="display:inline;" onsubmit="return confirm('Make this user an admin?');">
+                            <input type="hidden" name="userId" value="@item.User.Id" />
+                            <button type="submit" class="btn btn-primary btn-sm">Make Admin</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a asp-controller="Home" asp-action="Index" class="btn btn-secondary">Back to Home</a>

@@ -1,0 +1,155 @@
+﻿@model EventRegistrationSystem.Models.Event
+
+@{
+    ViewData["Title"] = "Event Details";
+    var isAdmin = User.IsInRole("Admin");
+    var isRegistered = ViewBag.IsRegistered ?? false;
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h1 class="card-title">@Model.Title</h1>
+                        @if (isAdmin)
+                        {
+                            <div class="btn-group" role="group">
+                                <a asp-action="Edit" asp-route-id="@Model.EventId" class="btn btn-outline-secondary">
+                                    <i class="fas fa-edit"></i> Edit
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@Model.EventId" class="btn btn-outline-danger">
+                                    <i class="fas fa-trash"></i> Delete
+                                </a>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-calendar-alt text-primary me-2"></i>
+                                <div>
+                                    <strong>Date & Time</strong><br>
+                                    <span class="text-muted">@Model.Date.ToString("dddd, MMMM dd, yyyy 'at' h:mm tt")</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-map-marker-alt text-primary me-2"></i>
+                                <div>
+                                    <strong>Location</strong><br>
+                                    <span class="text-muted">@Model.Location</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <h5>Description</h5>
+                        <p class="text-muted">@Model.Description</p>
+                    </div>
+
+                    @if (Model.Capacity.HasValue)
+                    {
+                        var availableSpots = Model.Capacity.Value - Model.Registrations.Count;
+                        var progressPercentage = (double)Model.Registrations.Count / Model.Capacity.Value * 100;
+                        
+                        <div class="mb-4">
+                            <h5>Capacity</h5>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted">@Model.Registrations.Count of @Model.Capacity registered</span>
+                                <span class="badge @(availableSpots == 0 ? "bg-danger" : availableSpots <= 5 ? "bg-warning" : "bg-success")">
+                                    @availableSpots spots left
+                                </span>
+                            </div>
+                            <div class="progress" style="height: 10px;">
+                                <div class="progress-bar @(progressPercentage >= 90 ? "bg-danger" : progressPercentage >= 75 ? "bg-warning" : "bg-success")" 
+                                     style="width: @progressPercentage%"></div>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="mb-4">
+                        <h5>Event Information</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <small class="text-muted">Created by:</small><br>
+                                <span>@(Model.User?.FirstName) @(Model.User?.LastName)</span>
+                            </div>
+                            <div class="col-md-6">
+                                <small class="text-muted">Created on:</small><br>
+                                <span>@Model.CreatedDate.ToString("MMM dd, yyyy")</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Registration</h5>
+                    
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        if (isRegistered)
+                        {
+                            <div class="alert alert-success">
+                                <i class="fas fa-check-circle"></i> You are registered for this event!
+                            </div>
+                            <form asp-controller="Registrations" asp-action="CancelRegistration" method="post">
+                                <input type="hidden" name="registrationId" value="@Model.Registrations.FirstOrDefault(r => r.UserId == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value)?.RegistrationId" />
+                                <button type="submit" class="btn btn-outline-danger w-100" onclick="return confirm('Are you sure you want to cancel your registration?')">
+                                    <i class="fas fa-times"></i> Cancel Registration
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            if (Model.Capacity.HasValue && Model.Registrations.Count >= Model.Capacity.Value)
+                            {
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-exclamation-triangle"></i> This event is at full capacity.
+                                </div>
+                            }
+                            else
+                            {
+                                <form asp-controller="Registrations" asp-action="Register" method="post">
+                                    <input type="hidden" name="eventId" value="@Model.EventId" />
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="fas fa-user-plus"></i> Register for Event
+                                    </button>
+                                </form>
+                            }
+                        }
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> Please <a asp-area="Identity" asp-page="/Account/Login">log in</a> to register for this event.
+                        </div>
+                    }
+
+                    @if (isAdmin)
+                    {
+                        <hr>
+                        <a asp-controller="Registrations" asp-action="EventRegistrations" asp-route-eventId="@Model.EventId" 
+                           class="btn btn-outline-secondary w-100">
+                            <i class="fas fa-users"></i> View Registrations
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Events
+        </a>
+    </div>
+</div>
